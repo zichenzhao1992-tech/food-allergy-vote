@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>食物过敏课堂热身投票</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body{font-family:Arial, "Microsoft YaHei";max-width:1100px;margin:30px auto;padding:0 20px;}
+        h1{color:#0052cc;text-align:center;}
+        .item{margin:20px 0;padding:18px;border:1px #d0d8e8 solid;border-radius:10px;background:#f7faff;}
+        .q-text{font-size:17px;line-height:1.6;}
+        .yes{background:#27ae60;color:white;padding:8px 22px;border:none;border-radius:6px;font-size:16px;margin-right:15px;cursor:pointer;}
+        .no{background:#e74c3c;color:white;padding:8px 22px;border:none;border-radius:6px;font-size:16px;cursor:pointer;}
+        canvas{margin-top:40px;border-top:1px solid #eee;padding-top:30px;}
+    </style>
+</head>
+<body>
+    <h1>Questions to warm up - Food Allergy True/False Poll</h1>
+    <div id="list"></div>
+    <canvas id="chart" width="1000" height="320"></canvas>
+    <script>
+        // 9道题目 英文+繁体中文翻译
+        const questions = [
+            {en:"Food allergies are common globally.",tc:"食物过敏在全球十分普遍。"},
+            {en:"Food allergies aren’t dangerous.",tc:"食物过敏没有危险性。"},
+            {en:"It usually takes several days for the symptoms of an allergic reaction to appear.",tc:"过敏反应症状通常要数天才会显现。"},
+            {en:"Peanuts are the only food that can cause a severe reaction.",tc:"花生是唯一能引发严重过敏反应的食物。"},
+            {en:"Even one little bite is not okay.",tc:"哪怕只吃一小口致敏食物也有危险。"},
+            {en:"Foods can be made less allergenic by cooking them.",tc:"加热烹饪可以降低食物致敏性。"},
+            {en:"A positive skin prick test to a specific food means that you will react to that food when you eat it.",tc:"食物皮肤点刺测试阳性=食用该食物一定会过敏。"},
+            {en:"Food allergies can develop at any age.",tc:"食物过敏可在任何年龄段发病。"},
+            {en:"Reactions will always become increasingly severe each time you have one.",tc:"每次过敏发作，症状一定会一次比一次严重。"}
+        ];
+        // 初始化投票数据
+        let pollData = questions.map(()=>({yes:0,no:0}));
+        const list = document.getElementById("list");
+        const ctx = document.getElementById("chart").getContext("2d");
+        let chart;
+
+        // 渲染所有题目
+        function render(){
+            list.innerHTML = "";
+            questions.forEach((q,i)=>{
+                const div = document.createElement("div");
+                div.className = "item";
+                div.innerHTML = `
+                    <p class="q-text">${i+1}. ${q.en}<br><span style="color:#555;font-size:15px;">${q.tc}</span></p>
+                    <button class="yes" onclick="vote(${i},'yes')">Yes(${pollData[i].yes})</button>
+                    <button class="no" onclick="vote(${i},'no')">No(${pollData[i].no})</button>
+                `;
+                list.appendChild(div);
+            })
+            updateChart();
+        }
+        // 投票点击函数
+        window.vote = function(idx,type){
+            pollData[idx][type]++;
+            render();
+        }
+        // 更新下方统计柱状图
+        function updateChart(){
+            const yesData = pollData.map(d=>d.yes);
+            const noData = pollData.map(d=>d.no);
+            if(chart) chart.destroy();
+            chart = new Chart(ctx,{
+                type:"bar",
+                data:{
+                    labels:questions.map((_,i)=>`Q${i+1}`),
+                    datasets:[
+                        {label:"Yes",data:yesData,backgroundColor:"#27ae60"},
+                        {label:"No",data:noData,backgroundColor:"#e74c3c"}
+                    ]
+                },
+                options:{
+                    responsive:true,
+                    plugins:{title:{display:true,text:"各题目投票统计"}}
+                }
+            })
+        }
+        render();
+    </script>
+</body>
+</html>
